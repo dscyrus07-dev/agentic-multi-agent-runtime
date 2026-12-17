@@ -23,6 +23,13 @@ All notable changes are recorded here. Agentic follows semantic versioning.
   findings, and the Vite config now uses `import.meta.dirname` for future
   config-loader compatibility
 
+### Security
+
+- removed `.env` and `PERSONAPLEX_SETUP_COMPLETE.md` from the published commit
+  history: earlier upstream revisions contained a Hugging Face access token and
+  a Groq API key. The tokens were already deleted from the working tree
+  upstream, but remained in history. The exposed tokens should be rotated.
+
 ## [0.3.0] - 2026-11-03
 
 ### Added
