@@ -2,6 +2,27 @@
 
 All notable changes are recorded here. Agentic follows semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- stricter tool-argument validation for nested object schemas, array item schemas,
+  string lengths and patterns, and non-finite numeric values
+
+### Changed
+
+- the development extras now include `python-dotenv` and `loguru`, so the
+  documented `pip install -e ".[dev]"` setup runs the complete local test suite
+- package metadata now uses the SPDX `MIT` license expression and setuptools 77+
+- gateway shutdown now waits for cancelled background and run tasks to finish
+- `agentic doctor` reports HTTP errors and invalid JSON from Ollama instead of
+  treating every failure as a connection problem
+- the legacy backend rejects invalid `MAX_CONCURRENT_GENERATIONS` values with a
+  logged warning and a safe default
+- frontend development dependencies were refreshed to clear all `npm audit`
+  findings, and the Vite config now uses `import.meta.dirname` for future
+  config-loader compatibility
+
 ## [0.3.0] - 2026-11-03
 
 ### Added

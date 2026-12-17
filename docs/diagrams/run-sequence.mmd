@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant User
+    participant Surface as CLI/API/Telegram/Scheduler
+    participant Runtime
+    participant Planner
+    participant Worker as Worker head
+    participant Tools as ToolRegistry + ApprovalGate
+    participant Critic
+    participant Synthesizer
+    participant Store
+
+    User->>Surface: Submit goal
+    Surface->>Runtime: run(goal, mode="swarm")
+    Runtime->>Store: create_run + run.start event
+    Runtime->>Planner: Ask for JSON task graph
+    Planner-->>Runtime: Unnormalized plan
+    Runtime->>Runtime: normalize_plan()
+
+    loop Dependency-ready tasks up to max_parallel
+        Runtime->>Worker: Run task with dependency context
+        Worker->>Tools: Call tool
+        Tools->>Tools: Validate args + approval policy
+        Tools-->>Worker: Tool result
+        Worker-->>Runtime: HeadResult
+    end
+
+    Runtime->>Critic: Review goal and results
+    alt Revision needed
+        Critic-->>Runtime: redo task instructions
+        Runtime->>Worker: Re-run selected tasks with feedback
+    else Approved
+        Critic-->>Runtime: approval verdict
+    end
+
+    Runtime->>Synthesizer: Merge results into final answer
+    Synthesizer-->>Runtime: Final output
+    Runtime->>Store: finish_run + events
+    Runtime-->>Surface: RunOutcome

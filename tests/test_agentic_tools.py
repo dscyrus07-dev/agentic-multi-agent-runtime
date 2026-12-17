@@ -128,6 +128,44 @@ def test_validate_args_checks_types_enums_and_bounds() -> None:
             validate_args(params, bad)
 
 
+def test_validate_args_rejects_non_finite_numbers() -> None:
+    params = schema({"seconds": {"type": "number", "minimum": 0.1}}, ["seconds"])
+    for value in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ToolError, match="finite"):
+            validate_args(params, {"seconds": value})
+
+
+def test_validate_args_enforces_nested_schema_constraints() -> None:
+    params = schema(
+        {
+            "name": {"type": "string", "minLength": 2, "pattern": "^[a-z]"},
+            "tags": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": {"type": "string", "minLength": 1},
+            },
+            "region": {
+                "type": "object",
+                "required": ["x"],
+                "properties": {"x": {"type": "integer", "minimum": 0}},
+                "additionalProperties": False,
+            },
+        },
+        ["name", "tags", "region"],
+    )
+    cleaned = validate_args(params, {"name": "agent", "tags": ["local"], "region": {"x": 2.0}})
+    assert cleaned == {"name": "agent", "tags": ["local"], "region": {"x": 2}}
+    for bad in (
+        {"name": "Agent", "tags": ["local"], "region": {"x": 1}},
+        {"name": "agent", "tags": [], "region": {"x": 1}},
+        {"name": "agent", "tags": ["local"], "region": {"x": -1}},
+        {"name": "agent", "tags": ["local"], "region": {"x": 1, "y": 2}},
+    ):
+        with pytest.raises(ToolError):
+            validate_args(params, bad)
+
+
 def test_truncate_keeps_head_and_tail() -> None:
     text = "A" * 100 + "Z" * 100
     clipped = truncate(text, 40)

@@ -12,6 +12,8 @@ import asyncio
 import fnmatch
 import inspect
 import json
+import math
+import re
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -103,6 +105,69 @@ _JSON_TYPES: dict[str, tuple[type, ...]] = {
 }
 
 
+def _validate_value(prop: dict[str, Any], value: Any, label: str) -> Any:
+    expected = prop.get("type")
+    if isinstance(expected, str) and expected in _JSON_TYPES:
+        types = _JSON_TYPES[expected]
+        if isinstance(value, bool) and bool not in types:
+            raise ToolError(f"{label} must be {expected}")
+        if expected == "integer" and isinstance(value, float) and value.is_integer():
+            value = int(value)
+        if not isinstance(value, types):
+            raise ToolError(f"{label} must be {expected}")
+    if "enum" in prop and value not in prop["enum"]:
+        raise ToolError(f"{label} must be one of {prop['enum']}")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not math.isfinite(value):
+            raise ToolError(f"{label} must be a finite number")
+        if "minimum" in prop and value < prop["minimum"]:
+            raise ToolError(f"{label} must be >= {prop['minimum']}")
+        if "maximum" in prop and value > prop["maximum"]:
+            raise ToolError(f"{label} must be <= {prop['maximum']}")
+    if isinstance(value, str):
+        if "minLength" in prop and len(value) < prop["minLength"]:
+            raise ToolError(f"{label} must be at least {prop['minLength']} characters")
+        if "maxLength" in prop and len(value) > prop["maxLength"]:
+            raise ToolError(f"{label} exceeds {prop['maxLength']} characters")
+        if "pattern" in prop:
+            try:
+                matched = re.search(prop["pattern"], value) is not None
+            except re.error as exc:
+                raise ToolError(f"invalid schema pattern for {label}: {exc}") from exc
+            if not matched:
+                raise ToolError(f"{label} must match pattern {prop['pattern']!r}")
+    if isinstance(value, list):
+        if "minItems" in prop and len(value) < prop["minItems"]:
+            raise ToolError(f"{label} must contain at least {prop['minItems']} item(s)")
+        if "maxItems" in prop and len(value) > prop["maxItems"]:
+            raise ToolError(f"{label} must contain at most {prop['maxItems']} item(s)")
+        item_schema = prop.get("items")
+        if isinstance(item_schema, dict):
+            value = [
+                _validate_value(item_schema, item, f"{label}[{index}]")
+                for index, item in enumerate(value)
+            ]
+    if isinstance(value, dict):
+        if "minProperties" in prop and len(value) < prop["minProperties"]:
+            raise ToolError(f"{label} must contain at least {prop['minProperties']} properties")
+        if "maxProperties" in prop and len(value) > prop["maxProperties"]:
+            raise ToolError(f"{label} must contain at most {prop['maxProperties']} properties")
+        properties = prop.get("properties", {})
+        for key in prop.get("required", []):
+            if key not in value:
+                raise ToolError(f"{label} is missing required property '{key}'")
+        additional = prop.get("additionalProperties", True)
+        unknown = sorted(set(value) - set(properties))
+        if additional is False and unknown:
+            raise ToolError(f"{label} has unknown properties: {', '.join(unknown)}")
+        cleaned_object = {}
+        for key, item in value.items():
+            item_schema = properties.get(key, additional if isinstance(additional, dict) else {})
+            cleaned_object[key] = _validate_value(item_schema, item, f"{label}.{key}")
+        value = cleaned_object
+    return value
+
+
 def validate_args(parameters: dict[str, Any], args: Any) -> dict[str, Any]:
     """Check arguments against the subset of JSON schema the tools use."""
     if not isinstance(args, dict):
@@ -115,29 +180,10 @@ def validate_args(parameters: dict[str, Any], args: Any) -> dict[str, Any]:
         unknown = sorted(set(args) - set(properties))
         if unknown:
             raise ToolError(f"unknown argument(s): {', '.join(unknown)}")
-    cleaned: dict[str, Any] = {}
-    for key, value in args.items():
-        prop = properties.get(key, {})
-        expected = prop.get("type")
-        if isinstance(expected, str) and expected in _JSON_TYPES:
-            types = _JSON_TYPES[expected]
-            if isinstance(value, bool) and bool not in types:
-                raise ToolError(f"argument '{key}' must be {expected}")
-            if expected == "integer" and isinstance(value, float) and value.is_integer():
-                value = int(value)
-            if not isinstance(value, types):
-                raise ToolError(f"argument '{key}' must be {expected}")
-        if "enum" in prop and value not in prop["enum"]:
-            raise ToolError(f"argument '{key}' must be one of {prop['enum']}")
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            if "minimum" in prop and value < prop["minimum"]:
-                raise ToolError(f"argument '{key}' must be >= {prop['minimum']}")
-            if "maximum" in prop and value > prop["maximum"]:
-                raise ToolError(f"argument '{key}' must be <= {prop['maximum']}")
-        if isinstance(value, str) and "maxLength" in prop and len(value) > prop["maxLength"]:
-            raise ToolError(f"argument '{key}' exceeds {prop['maxLength']} characters")
-        cleaned[key] = value
-    return cleaned
+    return {
+        key: _validate_value(properties.get(key, {}), value, f"argument '{key}'")
+        for key, value in args.items()
+    }
 
 
 def truncate(text: str, limit: int) -> str:

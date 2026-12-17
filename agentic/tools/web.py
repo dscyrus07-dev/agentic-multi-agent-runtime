@@ -20,7 +20,8 @@ from agentic.config import NetworkConfig
 from agentic.tools.base import Tool, ToolContext, ToolError, schema
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AgenticBot/0.2; +https://github.com/divyanshu-iitian/Agentic)"
+    "Mozilla/5.0 (compatible; AgenticBot/0.3; "
+    "+https://github.com/dscyrus07-dev/agentic-multi-agent-runtime)"
 )
 MAX_DOWNLOAD_BYTES = 3_000_000
 MAX_REDIRECTS = 5

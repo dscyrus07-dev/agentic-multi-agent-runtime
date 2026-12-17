@@ -22,6 +22,17 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
+log = logging.getLogger("agentic.api")
+
+
+def _positive_int_env(name: str, default: int) -> int:
+    try:
+        return max(1, int(os.getenv(name, str(default))))
+    except ValueError:
+        log.warning("Invalid %s=%r; using %d", name, os.getenv(name), default)
+        return default
+
+
 APP_NAME = "Agentic Local Runtime"
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
@@ -30,7 +41,7 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 VOICE_ENABLED = os.getenv("VOICE_ENABLED", "false").lower() == "true"
 MAX_HISTORY_MESSAGES = 12
 MAX_MESSAGE_CHARS = 12_000
-MAX_CONCURRENT_GENERATIONS = max(1, int(os.getenv("MAX_CONCURRENT_GENERATIONS", "1")))
+MAX_CONCURRENT_GENERATIONS = _positive_int_env("MAX_CONCURRENT_GENERATIONS", 1)
 SUPPORTED_PROVIDERS = {"ollama", "groq"}
 
 if CHAT_PROVIDER not in SUPPORTED_PROVIDERS:
@@ -39,7 +50,6 @@ if CHAT_PROVIDER not in SUPPORTED_PROVIDERS:
         f"{', '.join(sorted(SUPPORTED_PROVIDERS))}."
     )
 
-log = logging.getLogger("agentic.api")
 generation_slots = asyncio.Semaphore(MAX_CONCURRENT_GENERATIONS)
 ollama_session = requests.Session()
 

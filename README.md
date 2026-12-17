@@ -2,12 +2,15 @@
 
 ### A local-first, multi-head agent runtime that can use your computer. One goal in, a team of specialist agents out.
 
-[![CI](https://github.com/divyanshu-iitian/Agentic/actions/workflows/ci.yml/badge.svg)](https://github.com/divyanshu-iitian/Agentic/actions/workflows/ci.yml)
+[![CI](https://github.com/dscyrus07-dev/agentic-multi-agent-runtime/actions/workflows/ci.yml/badge.svg)](https://github.com/dscyrus07-dev/agentic-multi-agent-runtime/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-20252b.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
 [![Local-first](https://img.shields.io/badge/inference-local--first-62c9c4.svg)](#models)
 [![MCP](https://img.shields.io/badge/MCP-client-8a63d2.svg)](#mcp-servers)
 [![Computer use](https://img.shields.io/badge/computer--use-desktop%20%2B%20browser-e8743b.svg)](#computer-use)
+
+> Originally created by [Divyanshu Mishra](https://github.com/divyanshu-iitian);
+> maintained and extended by **Cyrus**. See [Maintainer and attribution](#maintainer-and-attribution).
 
 Agentic runs a team of AI agents on your own machine. You give it a goal. A
 **planner** splits the goal into a dependency graph of tasks. Specialist
@@ -36,7 +39,7 @@ APIs, Anthropic) are optional, and you can choose a model per head.
 
 ![Agentic Mission Control showing a live swarm run](docs/assets/mission-control.png)
 
-> **Status: pre-1.0.** The runtime is tested (128 automated tests, run in CI on
+> **Status: pre-1.0.** The runtime is tested (131 automated tests, run in CI on
 > Linux and Windows), but agents act on your machine. Keep approvals on for
 > anything that writes, executes, or touches the desktop. Stop any run with
 > `Ctrl + Alt + Q` or by moving the mouse into a screen corner. See
@@ -202,8 +205,8 @@ Windows and Linux. macOS should work, but it is not tested yet. The desktop
 tools need a graphical session.
 
 ```bash
-git clone https://github.com/divyanshu-iitian/Agentic.git
-cd Agentic
+git clone https://github.com/dscyrus07-dev/agentic-multi-agent-runtime.git
+cd agentic-multi-agent-runtime
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -e ".[all]"          # core + computer use (desktop, browser); plain "." for core only
@@ -558,8 +561,8 @@ development happens in `agentic/`.
 ## Development
 
 ```bash
-pip install -e ".[dev]" loguru     # loguru is used by the legacy v0.1 modules
-python -m pytest                   # 128 tests; no model or internet needed
+pip install -e ".[dev]"            # includes the legacy backend test dependencies
+python -m pytest                   # 131 tests; no model or internet needed
 python -m ruff check .
 ```
 
@@ -571,7 +574,7 @@ annotation, vision routing, and the emergency stop. One test drives a real
 headless Chromium against a local page; it is skipped if Playwright is not
 installed. CI runs the suite on Linux and Windows with Python 3.10 and 3.12.
 
-Trying Agentic for the first time? [Share setup and hardware feedback](https://github.com/divyanshu-iitian/Agentic/issues/new?template=setup-feedback.yml),
+Trying Agentic for the first time? [Share setup and hardware feedback](https://github.com/dscyrus07-dev/agentic-multi-agent-runtime/issues/new?template=setup-feedback.yml),
 including where setup stopped or what worked on your machine. Please remove
 credentials, private conversations, and sensitive screen content from logs.
 
@@ -579,6 +582,14 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, see
 [the roadmap](docs/roadmap.md), and report security issues privately as
 described in [SECURITY.md](SECURITY.md). Release history is in
 [CHANGELOG.md](CHANGELOG.md).
+
+## Maintainer and attribution
+
+Agentic was originally created by **Divyanshu Mishra**. The upstream project is
+[divyanshu-iitian/Agentic](https://github.com/divyanshu-iitian/Agentic). This
+repository is maintained and extended by **Cyrus**; original copyright and
+license notices are preserved, and derivative changes are recorded in
+[CHANGELOG.md](CHANGELOG.md) and [docs/technical-audit.md](docs/technical-audit.md).
 
 ## License
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,16 +7,16 @@ name = "agentic"
 dynamic = ["version"]
 description = "Local-first multi-head agent runtime: swarms of specialist AI agents that use your computer, browser, files, and MCP tools, with memory, schedules, and approvals."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Divyanshu Mishra" }]
+maintainers = [{ name = "Cyrus" }]
 keywords = [
   "agents", "multi-agent", "llm", "ollama", "automation", "mcp", "local-first",
   "computer-use", "browser-automation", "rpa", "desktop-automation",
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -38,14 +38,21 @@ desktop = [
   "uiautomation>=2.0.20,<3; sys_platform == 'win32'",
 ]
 all = ["agentic[browser,desktop]"]
-dev = ["pytest>=8.0,<9", "ruff>=0.9,<1", "httpx>=0.27,<1", "pillow>=10.2,<13"]
+dev = [
+  "pytest>=8.0,<9",
+  "ruff>=0.9,<1",
+  "httpx>=0.27,<1",
+  "pillow>=10.2,<13",
+  "python-dotenv>=1.0,<2",
+  "loguru>=0.7,<1",
+]
 
 [project.scripts]
 agentic = "agentic.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/divyanshu-iitian/Agentic"
-Issues = "https://github.com/divyanshu-iitian/Agentic/issues"
+Homepage = "https://github.com/dscyrus07-dev/agentic-multi-agent-runtime"
+Issues = "https://github.com/dscyrus07-dev/agentic-multi-agent-runtime/issues"
 
 [tool.setuptools.dynamic]
 version = { attr = "agentic.__version__" }

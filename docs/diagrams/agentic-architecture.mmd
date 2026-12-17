@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph Surfaces
+        CLI[CLI]
+        API[REST API]
+        Dash[Mission Control]
+        TG[Telegram]
+        Sch[Scheduler]
+    end
+
+    CLI --> Runtime
+    API --> Runtime
+    Dash --> Runtime
+    TG --> Runtime
+    Sch --> Runtime
+
+    Runtime --> Store[(SQLite: memories, runs, events, chats, schedules)]
+    Runtime --> Events[EventBus]
+    Events --> Store
+    Events --> CLI
+    Events --> Dash
+    Events --> TG
+
+    Runtime --> Head[Head loop]
+    Runtime --> Swarm[Swarm orchestrator]
+    Swarm --> Planner[Planner]
+    Swarm --> Workers[Worker heads]
+    Swarm --> Critic[Critic]
+    Swarm --> Synth[Synthesizer]
+
+    Head --> Provider[Provider adapter]
+    Provider --> Ollama[Ollama]
+    Provider --> OpenAI[OpenAI-compatible API]
+    Provider --> Anthropic[Anthropic API]
+
+    Head --> Registry[ToolRegistry]
+    Registry --> Gate[ApprovalGate]
+    Gate --> Human[Terminal/dashboard/Telegram approver]
+    Registry --> Files[Workspace file tools]
+    Registry --> Shell[Shell and Python tools]
+    Registry --> Web[Web fetch/search]
+    Registry --> Browser[Playwright browser]
+    Registry --> Desktop[Desktop/UIA/OCR/input]
+    Registry --> MCP[MCP stdio tools]

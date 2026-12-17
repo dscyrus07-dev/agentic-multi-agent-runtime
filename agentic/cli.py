@@ -295,12 +295,16 @@ def cmd_doctor(args) -> int:
         if provider.type == "ollama":
             base = (provider.base_url or "http://127.0.0.1:11434").rstrip("/")
             try:
-                models = [
-                    m["name"]
-                    for m in requests.get(f"{base}/api/tags", timeout=3).json().get("models", [])
-                ]
+                response = requests.get(f"{base}/api/tags", timeout=3)
+                if not response.ok:
+                    report(False, label, f"Ollama returned HTTP {response.status_code} at {base}")
+                    continue
+                models = [m["name"] for m in response.json().get("models", [])]
             except requests.RequestException:
                 report(False, label, f"Ollama not reachable at {base}; run `ollama serve`")
+                continue
+            except ValueError:
+                report(False, label, f"Ollama returned invalid JSON at {base}")
                 continue
             pulled = provider.model in models or f"{provider.model}:latest" in models
             report(pulled, label, "ready" if pulled else f"run `ollama pull {provider.model}`")

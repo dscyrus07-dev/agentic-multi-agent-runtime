@@ -136,8 +136,11 @@ def create_app(
                 scheduler.stop()
             if telegram:
                 telegram.stop()
-            for job in [*background_jobs, *tasks.values()]:
+            jobs = [*background_jobs, *tasks.values()]
+            for job in jobs:
                 job.cancel()
+            if jobs:
+                await asyncio.gather(*jobs, return_exceptions=True)
             await runtime.aclose()
 
     app = FastAPI(title="Agentic Gateway", version=__version__, lifespan=lifespan)

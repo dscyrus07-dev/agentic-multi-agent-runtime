@@ -48,3 +48,15 @@ def test_ollama_request_uses_low_resource_limits(monkeypatch) -> None:
     assert captured["payload"]["options"]["num_ctx"] == 4096
     assert captured["payload"]["options"]["num_predict"] == 768
     assert captured["timeout"] == 120
+
+
+def test_invalid_concurrency_env_falls_back(monkeypatch) -> None:
+    monkeypatch.setenv("MAX_CONCURRENT_GENERATIONS", "not-an-int")
+    api = _load_api_module()
+    assert api.MAX_CONCURRENT_GENERATIONS == 1
+
+
+def test_concurrency_env_accepts_positive_values(monkeypatch) -> None:
+    monkeypatch.setenv("MAX_CONCURRENT_GENERATIONS", "3")
+    api = _load_api_module()
+    assert api.MAX_CONCURRENT_GENERATIONS == 3
